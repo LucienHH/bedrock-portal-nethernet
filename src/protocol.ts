@@ -1117,6 +1117,14 @@ export default {
             },
           ],
         },
+        {
+          name: 'block_type',
+          type: 'lu64',
+        },
+        {
+          name: 'pack_uuid',
+          type: 'uuid',
+        },
       ],
     ],
     EntityAttributes: [
@@ -1362,6 +1370,94 @@ export default {
               },
             },
           ],
+        },
+        {
+          name: 'held_item',
+          type: 'ItemV4',
+        },
+        {
+          name: 'player_pos',
+          type: 'vec3f',
+        },
+        {
+          name: 'click_pos',
+          type: 'vec3f',
+        },
+        {
+          name: 'block_runtime_id',
+          type: 'varint',
+        },
+        {
+          name: 'client_prediction',
+          type: [
+            'mapper',
+            {
+              type: 'u8',
+              mappings: {
+                0: 'failure',
+                1: 'success',
+              },
+            },
+          ],
+        },
+        {
+          name: 'client_cooldown_state',
+          type: [
+            'mapper',
+            {
+              type: 'u8',
+              mappings: {
+                0: 'off',
+                1: 'on',
+              },
+            },
+          ],
+        },
+      ],
+    ],
+    PlayerAuthInputTransactionUseItem: [
+      'container',
+      [
+        {
+          name: 'action_type',
+          type: [
+            'mapper',
+            {
+              type: 'zigzag32',
+              mappings: {
+                0: 'click_block',
+                1: 'click_air',
+                2: 'break_block',
+                3: 'attack',
+              },
+            },
+          ],
+        },
+        {
+          name: 'trigger_type',
+          type: [
+            'mapper',
+            {
+              type: 'u8',
+              mappings: {
+                0: 'unknown',
+                1: 'player_input',
+                2: 'simulation_tick',
+              },
+            },
+          ],
+        },
+        {
+          name: 'block_position',
+          type: 'BlockCoordinates',
+        },
+        {
+          name: 'face',
+          type: 'u8',
+        },
+        {
+          name: 'hotbar_slot',
+          type: 'zigzag32',
         },
         {
           name: 'held_item',
@@ -1721,7 +1817,7 @@ export default {
                                 },
                               ],
                             ],
-                            molang: [
+                            tags: [
                               'container',
                               [
                                 {
@@ -1729,8 +1825,8 @@ export default {
                                   type: 'string',
                                 },
                                 {
-                                  name: 'version',
-                                  type: 'li16',
+                                  name: 'metadata',
+                                  type: 'zigzag32',
                                 },
                               ],
                             ],
@@ -2486,6 +2582,7 @@ export default {
           35: 'stop_flying',
           36: 'received_server_data',
           37: 'start_using_item',
+          38: 'swap_offhand',
         },
       },
     ],
@@ -2694,7 +2791,7 @@ export default {
                           13: 'optional',
                           14: 'craft_grindstone_request',
                           15: 'craft_loom_request',
-                          16: 'craft_reserved',
+                          16: 'craft_disc_press',
                           17: 'non_implemented',
                           18: 'results_deprecated',
                         },
@@ -2933,11 +3030,11 @@ export default {
                               },
                             ],
                           ],
-                          craft_reserved: [
+                          craft_disc_press: [
                             'container',
                             [
                               {
-                                name: 'reserved_id',
+                                name: 'track_sound_event_id',
                                 type: 'string',
                               },
                               {
@@ -3597,8 +3694,57 @@ export default {
           '34': 'chest_boat',
           '35': 'decorated_pot',
           '36': 'crafter',
+          '38': 'disc_press',
+          '39': 'virtual_container',
           '-9': 'none',
           '-1': 'inventory',
+        },
+      },
+    ],
+    WindowTypeUnsigned: [
+      'mapper',
+      {
+        type: 'u8',
+        mappings: {
+          0: 'container',
+          1: 'workbench',
+          2: 'furnace',
+          3: 'enchantment',
+          4: 'brewing_stand',
+          5: 'anvil',
+          6: 'dispenser',
+          7: 'dropper',
+          8: 'hopper',
+          9: 'cauldron',
+          10: 'minecart_chest',
+          11: 'minecart_hopper',
+          12: 'horse',
+          13: 'beacon',
+          14: 'structure_editor',
+          15: 'trading',
+          16: 'command_block',
+          17: 'jukebox',
+          18: 'armor',
+          19: 'hand',
+          20: 'compound_creator',
+          21: 'element_constructor',
+          22: 'material_reducer',
+          23: 'lab_table',
+          24: 'loom',
+          25: 'lectern',
+          26: 'grindstone',
+          27: 'blast_furnace',
+          28: 'smoker',
+          29: 'stonecutter',
+          30: 'cartography',
+          31: 'hud',
+          32: 'jigsaw_editor',
+          33: 'smithing_table',
+          34: 'chest_boat',
+          35: 'decorated_pot',
+          36: 'crafter',
+          38: 'disc_press',
+          39: 'virtual_container',
         },
       },
     ],
@@ -3675,10 +3821,11 @@ export default {
           65: 'recipe_food',
           66: 'recipe_blocks',
           67: 'recipe_furnace_items',
-          68: 'reserved_container_a',
-          69: 'reserved_container_b',
-          70: 'reserved_container_c',
-          71: 'reserved_container_d',
+          68: 'disc_press_block',
+          69: 'disc_press_dye',
+          70: 'disc_press_disc',
+          71: 'disc_press_result_preview',
+          72: 'virtual_container',
         },
       },
     ],
@@ -4641,7 +4788,7 @@ export default {
                     [
                       'mapper',
                       {
-                        type: 'li32',
+                        type: 'u8',
                         mappings: {
                           0: 'angle',
                           1: 'distance',
@@ -4828,6 +4975,46 @@ export default {
               countType: 'varint',
               type: 'CameraSplineRotationKeyFrame',
             },
+          ],
+        },
+      ],
+    ],
+    CameraSplineProgressKeyFrame: [
+      'container',
+      [
+        {
+          name: 'value',
+          type: 'lf32',
+        },
+        {
+          name: 'time',
+          type: 'lf32',
+        },
+        {
+          name: 'ease_type',
+          type: [
+            'option',
+            'string',
+          ],
+        },
+      ],
+    ],
+    CameraSplineRotationKeyFrame: [
+      'container',
+      [
+        {
+          name: 'value',
+          type: 'vec3f',
+        },
+        {
+          name: 'time',
+          type: 'lf32',
+        },
+        {
+          name: 'ease_type',
+          type: [
+            'option',
+            'string',
           ],
         },
       ],
@@ -5140,6 +5327,15 @@ export default {
         },
       ],
     ],
+    ManagedChatJoinInfo: [
+      'container',
+      [
+        {
+          name: 'enabled',
+          type: 'bool',
+        },
+      ],
+    ],
     ServerJoinInformation: [
       'container',
       [
@@ -5171,6 +5367,13 @@ export default {
           type: [
             'option',
             'PresenceInfo',
+          ],
+        },
+        {
+          name: 'managed_chat_join_info',
+          type: [
+            'option',
+            'ManagedChatJoinInfo',
           ],
         },
       ],
@@ -5331,6 +5534,15 @@ export default {
           148: 'missing_structure_data',
           149: 'unsupported_transport',
           150: 'sub_client_login_not_bound',
+          151: 'session_runtime_error',
+          152: 'session_invalid_response',
+          153: 'session_network_error',
+          154: 'session_service_error',
+          155: 'session_service_unavailable',
+          156: 'session_throttled',
+          157: 'session_request_rejected',
+          158: 'session_unknown_error',
+          159: 'broken_data',
         },
       },
     ],
@@ -6190,6 +6402,47 @@ export default {
         },
       },
     ],
+    EnvironmentEaseType: [
+      'mapper',
+      {
+        type: 'zigzag32',
+        mappings: {
+          0: 'Linear',
+          1: 'Spring',
+          2: 'InQuad',
+          3: 'OutQuad',
+          4: 'InOutQuad',
+          5: 'InCubic',
+          6: 'OutCubic',
+          7: 'InOutCubic',
+          8: 'InQuart',
+          9: 'OutQuart',
+          10: 'InOutQuart',
+          11: 'InQuint',
+          12: 'OutQuint',
+          13: 'InOutQuint',
+          14: 'InSine',
+          15: 'OutSine',
+          16: 'InOutSine',
+          17: 'InExpo',
+          18: 'OutExpo',
+          19: 'InOutExpo',
+          20: 'InCirc',
+          21: 'OutCirc',
+          22: 'InOutCirc',
+          23: 'InBounce',
+          24: 'OutBounce',
+          25: 'InOutBounce',
+          26: 'InBack',
+          27: 'OutBack',
+          28: 'InOutBack',
+          29: 'InElastic',
+          30: 'OutElastic',
+          31: 'InOutElastic',
+          32: 'InverseLerp',
+        },
+      },
+    ],
     ParameterKeyframeValue: [
       'container',
       [
@@ -6284,7 +6537,7 @@ export default {
         },
       ],
     ],
-    DataStorePropertyValue: [
+    DataStoreValue: [
       'container',
       [
         {
@@ -6292,13 +6545,11 @@ export default {
           type: [
             'mapper',
             {
-              type: 'li32',
+              type: 'varint',
               mappings: {
-                0: 'none',
+                0: 'double',
                 1: 'bool',
-                2: 'int64',
-                4: 'string',
-                6: 'map',
+                2: 'string',
               },
             },
           ],
@@ -6310,33 +6561,29 @@ export default {
             {
               compareTo: 'type',
               fields: {
-                none: 'void',
+                double: 'lf64',
                 bool: 'bool',
-                int64: 'li64',
                 string: 'string',
-                map: [
-                  'array',
-                  {
-                    countType: 'varint',
-                    type: 'DataStoreMapEntry',
-                  },
-                ],
               },
             },
           ],
         },
       ],
     ],
-    DataStoreMapEntry: [
+    DataStoreUpdate: [
       'container',
       [
         {
-          name: 'key',
+          name: 'variable_name',
           type: 'string',
         },
         {
           name: 'value',
-          type: 'DataStorePropertyValue',
+          type: 'DataStoreValue',
+        },
+        {
+          name: 'update_count',
+          type: 'lu32',
         },
       ],
     ],
@@ -6348,7 +6595,7 @@ export default {
           type: [
             'mapper',
             {
-              type: 'lu32',
+              type: 'varint',
               mappings: {
                 0: 'update',
                 1: 'change',
@@ -6364,68 +6611,12 @@ export default {
             {
               compareTo: 'change_type',
               fields: {
-                update: [
-                  'container',
-                  [
-                    {
-                      name: 'name',
-                      type: 'string',
-                    },
-                    {
-                      name: 'property',
-                      type: 'string',
-                    },
-                    {
-                      name: 'path',
-                      type: 'string',
-                    },
-                    {
-                      name: 'data_type',
-                      type: [
-                        'mapper',
-                        {
-                          type: 'lu32',
-                          mappings: {
-                            0: 'double',
-                            1: 'bool',
-                            2: 'string',
-                          },
-                        },
-                      ],
-                    },
-                    {
-                      name: 'data',
-                      type: [
-                        'switch',
-                        {
-                          compareTo: 'data_type',
-                          fields: {
-                            double: 'lf64',
-                            bool: 'bool',
-                            string: 'string',
-                          },
-                        },
-                      ],
-                    },
-                    {
-                      name: 'update_count',
-                      type: 'lu32',
-                    },
-                    {
-                      name: 'path_update_count',
-                      type: 'lu32',
-                    },
-                  ],
-                ],
+                update: 'DataStoreUpdate',
                 change: [
                   'container',
                   [
                     {
-                      name: 'name',
-                      type: 'string',
-                    },
-                    {
-                      name: 'property',
+                      name: 'variable_name',
                       type: 'string',
                     },
                     {
@@ -6434,7 +6625,7 @@ export default {
                     },
                     {
                       name: 'new_value',
-                      type: 'DataStorePropertyValue',
+                      type: 'DataStoreValue',
                     },
                   ],
                 ],
@@ -6442,7 +6633,7 @@ export default {
                   'container',
                   [
                     {
-                      name: 'name',
+                      name: 'variable_name',
                       type: 'string',
                     },
                   ],
@@ -6658,6 +6849,7 @@ export default {
                 0: 'bool',
                 1: 'float',
                 2: 'colour',
+                3: 'string',
               },
             },
           ],
@@ -6678,10 +6870,7 @@ export default {
                     },
                     {
                       name: 'bool_operation',
-                      type: [
-                        'option',
-                        'li32',
-                      ],
+                      type: 'string',
                     },
                   ],
                 ],
@@ -6694,10 +6883,7 @@ export default {
                     },
                     {
                       name: 'float_operation',
-                      type: [
-                        'option',
-                        'li32',
-                      ],
+                      type: 'string',
                     },
                     {
                       name: 'float_constraint_min',
@@ -6720,14 +6906,44 @@ export default {
                   [
                     {
                       name: 'colour_value',
-                      type: 'li32',
+                      type: [
+                        'container',
+                        [
+                          {
+                            name: 'red',
+                            type: 'li32',
+                          },
+                          {
+                            name: 'green',
+                            type: 'li32',
+                          },
+                          {
+                            name: 'blue',
+                            type: 'li32',
+                          },
+                          {
+                            name: 'alpha',
+                            type: 'li32',
+                          },
+                        ],
+                      ],
                     },
                     {
                       name: 'colour_operation',
-                      type: [
-                        'option',
-                        'li32',
-                      ],
+                      type: 'string',
+                    },
+                  ],
+                ],
+                string: [
+                  'container',
+                  [
+                    {
+                      name: 'string_value',
+                      type: 'string',
+                    },
+                    {
+                      name: 'string_operation',
+                      type: 'string',
                     },
                   ],
                 ],
@@ -6867,6 +7083,27 @@ export default {
               },
             },
           ],
+        },
+      ],
+    ],
+    NoiseAlignment: [
+      'container',
+      [
+        {
+          name: 'type',
+          type: [
+            'mapper',
+            {
+              type: 'u8',
+              mappings: {
+                0: 'min_local_transition_end',
+              },
+            },
+          ],
+        },
+        {
+          name: 'value',
+          type: 'varint',
         },
       ],
     ],
@@ -7227,213 +7464,6 @@ export default {
         },
       ],
     ],
-    PartyInfo: [
-      'container',
-      [
-        {
-          name: 'party_id',
-          type: 'string',
-        },
-        {
-          name: 'party_leader',
-          type: 'bool',
-        },
-      ],
-    ],
-    FurnaceOptions: [
-      'container',
-      [
-        {
-          name: 'left_tab',
-          type: [
-            'mapper',
-            {
-              type: 'zigzag32',
-              mappings: {
-                0: 'none',
-                1: 'recipe_food',
-                2: 'recipe_items',
-                3: 'recipe_blocks',
-                4: 'recipe_search',
-                5: 'inventory',
-              },
-            },
-          ],
-        },
-        {
-          name: 'filtering',
-          type: 'bool',
-        },
-        {
-          name: 'layout',
-          type: [
-            'mapper',
-            {
-              type: 'zigzag32',
-              mappings: {
-                0: 'none',
-                1: 'inventory_only',
-                2: 'default',
-              },
-            },
-          ],
-        },
-      ],
-    ],
-    PlayerAuthInputTransactionUseItem: [
-      'container',
-      [
-        {
-          name: 'action_type',
-          type: [
-            'mapper',
-            {
-              type: 'zigzag32',
-              mappings: {
-                0: 'click_block',
-                1: 'click_air',
-                2: 'break_block',
-                3: 'attack',
-              },
-            },
-          ],
-        },
-        {
-          name: 'trigger_type',
-          type: [
-            'mapper',
-            {
-              type: 'u8',
-              mappings: {
-                0: 'unknown',
-                1: 'player_input',
-                2: 'simulation_tick',
-              },
-            },
-          ],
-        },
-        {
-          name: 'block_position',
-          type: 'BlockCoordinates',
-        },
-        {
-          name: 'face',
-          type: 'u8',
-        },
-        {
-          name: 'hotbar_slot',
-          type: 'zigzag32',
-        },
-        {
-          name: 'held_item',
-          type: 'ItemV4',
-        },
-        {
-          name: 'player_pos',
-          type: 'vec3f',
-        },
-        {
-          name: 'click_pos',
-          type: 'vec3f',
-        },
-        {
-          name: 'block_runtime_id',
-          type: 'varint',
-        },
-        {
-          name: 'client_prediction',
-          type: [
-            'mapper',
-            {
-              type: 'u8',
-              mappings: {
-                0: 'failure',
-                1: 'success',
-              },
-            },
-          ],
-        },
-        {
-          name: 'client_cooldown_state',
-          type: [
-            'mapper',
-            {
-              type: 'u8',
-              mappings: {
-                0: 'off',
-                1: 'on',
-              },
-            },
-          ],
-        },
-      ],
-    ],
-    WindowTypeUnsigned: [
-      'mapper',
-      {
-        type: 'u8',
-        mappings: {
-          0: 'container',
-          1: 'workbench',
-          2: 'furnace',
-          3: 'enchantment',
-          4: 'brewing_stand',
-          5: 'anvil',
-          6: 'dispenser',
-          7: 'dropper',
-          8: 'hopper',
-          9: 'cauldron',
-          10: 'minecart_chest',
-          11: 'minecart_hopper',
-          12: 'horse',
-          13: 'beacon',
-          14: 'structure_editor',
-          15: 'trading',
-          16: 'command_block',
-          17: 'jukebox',
-          18: 'armor',
-          19: 'hand',
-          20: 'compound_creator',
-          21: 'element_constructor',
-          22: 'material_reducer',
-          23: 'lab_table',
-          24: 'loom',
-          25: 'lectern',
-          26: 'grindstone',
-          27: 'blast_furnace',
-          28: 'smoker',
-          29: 'stonecutter',
-          30: 'cartography',
-          31: 'hud',
-          32: 'jigsaw_editor',
-          33: 'smithing_table',
-          34: 'chest_boat',
-          35: 'decorated_pot',
-          36: 'crafter',
-        },
-      },
-    ],
-    NoiseAlignment: [
-      'container',
-      [
-        {
-          name: 'type',
-          type: [
-            'mapper',
-            {
-              type: 'u8',
-              mappings: {
-                0: 'min_local_transition_end',
-              },
-            },
-          ],
-        },
-        {
-          name: 'value',
-          type: 'varint',
-        },
-      ],
-    ],
     ShapeCylinder: [
       'container',
       [
@@ -7505,9 +7535,66 @@ export default {
         },
       ],
     ],
+    PartyInfo: [
+      'container',
+      [
+        {
+          name: 'party_id',
+          type: 'string',
+        },
+        {
+          name: 'party_leader',
+          type: 'bool',
+        },
+      ],
+    ],
+    FurnaceOptions: [
+      'container',
+      [
+        {
+          name: 'left_tab',
+          type: [
+            'mapper',
+            {
+              type: 'zigzag32',
+              mappings: {
+                0: 'none',
+                1: 'recipe_food',
+                2: 'recipe_items',
+                3: 'recipe_blocks',
+                4: 'recipe_search',
+                5: 'inventory',
+              },
+            },
+          ],
+        },
+        {
+          name: 'filtering',
+          type: 'bool',
+        },
+        {
+          name: 'layout',
+          type: [
+            'mapper',
+            {
+              type: 'zigzag32',
+              mappings: {
+                0: 'none',
+                1: 'inventory_only',
+                2: 'default',
+              },
+            },
+          ],
+        },
+      ],
+    ],
     SoundDataUpdate: [
       'container',
       [
+        {
+          name: 'variant_index',
+          type: 'varint',
+        },
         {
           name: 'type',
           type: [
@@ -7580,108 +7667,65 @@ export default {
         },
       ],
     ],
-    SubChunkEntry: [
-      'array',
-      {
-        countType: 'varint',
-        type: [
-          'container',
-          [
-            {
-              name: 'dx',
-              type: 'i8',
-            },
-            {
-              name: 'dy',
-              type: 'i8',
-            },
-            {
-              name: 'dz',
-              type: 'i8',
-            },
-            {
-              name: 'result',
-              type: [
-                'mapper',
-                {
-                  type: 'u8',
-                  mappings: {
-                    0: 'undefined',
-                    1: 'success',
-                    2: 'chunk_not_found',
-                    3: 'invalid_dimension',
-                    4: 'player_not_found',
-                    5: 'y_index_out_of_bounds',
-                    6: 'success_all_air',
-                  },
-                },
-              ],
-            },
-            {
-              name: 'payload',
-              type: [
-                'option',
-                'ByteArray',
-              ],
-            },
-            {
-              name: 'heightmap_type',
-              type: 'HeightMapDataType',
-            },
-            {
-              name: 'heightmap',
-              type: [
-                'option',
-                [
-                  'array',
-                  {
-                    count: 272,
-                    type: 'i8',
-                  },
-                ],
-              ],
-            },
-            {
-              name: 'render_heightmap_type',
-              type: 'HeightMapDataType',
-            },
-            {
-              name: 'render_heightmap',
-              type: [
-                'option',
-                [
-                  'array',
-                  {
-                    count: 272,
-                    type: 'i8',
-                  },
-                ],
-              ],
-            },
-            {
-              name: 'blob_id',
-              type: [
-                'option',
-                'lu64',
-              ],
-            },
-          ],
-        ],
-      },
-    ],
-    CameraSplineProgressKeyFrame: [
+    SignedChat: [
       'container',
       [
         {
-          name: 'value',
-          type: 'lf32',
+          name: 'key_id',
+          type: 'string',
         },
         {
-          name: 'time',
-          type: 'lf32',
+          name: 'sender_id',
+          type: 'string',
         },
         {
-          name: 'ease_type',
+          name: 'message_id',
+          type: 'string',
+        },
+        {
+          name: 'scan_text',
+          type: 'string',
+        },
+        {
+          name: 'redacted_text',
+          type: 'string',
+        },
+        {
+          name: 'author_name',
+          type: 'string',
+        },
+        {
+          name: 'signature',
+          type: 'string',
+        },
+      ],
+    ],
+    ChatFormatting: [
+      'container',
+      [
+        {
+          name: 'name_prefix',
+          type: [
+            'option',
+            'string',
+          ],
+        },
+        {
+          name: 'name_postfix',
+          type: [
+            'option',
+            'string',
+          ],
+        },
+        {
+          name: 'message_prefix',
+          type: [
+            'option',
+            'string',
+          ],
+        },
+        {
+          name: 'message_postfix',
           type: [
             'option',
             'string',
@@ -7689,66 +7733,81 @@ export default {
         },
       ],
     ],
-    CameraSplineRotationKeyFrame: [
+    SoundAttachOptions: [
       'container',
       [
         {
-          name: 'value',
-          type: 'vec3f',
+          name: 'entity_runtime_id',
+          type: 'varint64',
         },
+      ],
+    ],
+    TransferUIOptions: [
+      'container',
+      [
         {
-          name: 'time',
-          type: 'lf32',
-        },
-        {
-          name: 'ease_type',
+          name: 'title_text',
           type: [
             'option',
             'string',
           ],
         },
+        {
+          name: 'body_text',
+          type: [
+            'option',
+            'string',
+          ],
+        },
+        {
+          name: 'title_visible',
+          type: [
+            'option',
+            'bool',
+          ],
+        },
+        {
+          name: 'body_visible',
+          type: [
+            'option',
+            'bool',
+          ],
+        },
+        {
+          name: 'cancel_button_text',
+          type: [
+            'option',
+            'string',
+          ],
+        },
+        {
+          name: 'cancel_button_visible',
+          type: [
+            'option',
+            'bool',
+          ],
+        },
+        {
+          name: 'cancel_button_delay_seconds',
+          type: [
+            'option',
+            'lf32',
+          ],
+        },
       ],
     ],
-    EnvironmentEaseType: [
-      'mapper',
-      {
-        type: 'zigzag32',
-        mappings: {
-          0: 'Linear',
-          1: 'Spring',
-          2: 'InQuad',
-          3: 'OutQuad',
-          4: 'InOutQuad',
-          5: 'InCubic',
-          6: 'OutCubic',
-          7: 'InOutCubic',
-          8: 'InQuart',
-          9: 'OutQuart',
-          10: 'InOutQuart',
-          11: 'InQuint',
-          12: 'OutQuint',
-          13: 'InOutQuint',
-          14: 'InSine',
-          15: 'OutSine',
-          16: 'InOutSine',
-          17: 'InExpo',
-          18: 'OutExpo',
-          19: 'InOutExpo',
-          20: 'InCirc',
-          21: 'OutCirc',
-          22: 'InOutCirc',
-          23: 'InBounce',
-          24: 'OutBounce',
-          25: 'InOutBounce',
-          26: 'InBack',
-          27: 'OutBack',
-          28: 'InOutBack',
-          29: 'InElastic',
-          30: 'OutElastic',
-          31: 'InOutElastic',
-          32: 'InverseLerp',
+    MusicPlaybackFailureEntry: [
+      'container',
+      [
+        {
+          name: 'state',
+          type: 'string',
         },
-      },
+        {
+          name: 'description',
+          type: 'string',
+        },
+      ],
     ],
     mcpe_packet: [
       'container',
@@ -7920,8 +7979,6 @@ export default {
                 163: 'filter_text_packet',
                 164: 'clientbound_debug_renderer',
                 165: 'sync_entity_property',
-                166: 'add_volume_entity',
-                167: 'remove_volume_entity',
                 168: 'simulation_type',
                 169: 'npc_dialogue',
                 170: 'edu_uri_resource_packet',
@@ -8014,6 +8071,13 @@ export default {
                 358: 'serverbound_cursor_item_drag',
                 359: 'clientbound_play_audio_content',
                 360: 'serverbound_register_audio_content',
+                361: 'chat',
+                362: 'serverbound_request_online_music_playback',
+                363: 'clientbound_online_music_playback_response',
+                364: 'player_toggle_armor_visibility_request',
+                365: 'clientbound_music_playback_failure',
+                366: 'virtual_container_open',
+                367: 'virtual_container_close',
               },
             },
           ],
@@ -8182,10 +8246,9 @@ export default {
                 correct_player_move_prediction: 'packet_correct_player_move_prediction',
                 item_registry: 'packet_item_registry',
                 filter_text_packet: 'packet_filter_text_packet',
+                clientbound_debug_renderer: 'packet_clientbound_debug_renderer',
                 primitive_shapes: 'packet_primitive_shapes',
                 sync_entity_property: 'packet_sync_entity_property',
-                add_volume_entity: 'packet_add_volume_entity',
-                remove_volume_entity: 'packet_remove_volume_entity',
                 simulation_type: 'packet_simulation_type',
                 npc_dialogue: 'packet_npc_dialogue',
                 edu_uri_resource_packet: 'packet_edu_uri_resource_packet',
@@ -8278,7 +8341,13 @@ export default {
                 serverbound_cursor_item_drag: 'packet_serverbound_cursor_item_drag',
                 clientbound_play_audio_content: 'packet_clientbound_play_audio_content',
                 serverbound_register_audio_content: 'packet_serverbound_register_audio_content',
-                clientbound_debug_renderer: 'packet_clientbound_debug_renderer',
+                chat: 'packet_chat',
+                serverbound_request_online_music_playback: 'packet_serverbound_request_online_music_playback',
+                clientbound_online_music_playback_response: 'packet_clientbound_online_music_playback_response',
+                player_toggle_armor_visibility_request: 'packet_player_toggle_armor_visibility_request',
+                clientbound_music_playback_failure: 'packet_clientbound_music_playback_failure',
+                virtual_container_open: 'packet_virtual_container_open',
+                virtual_container_close: 'packet_virtual_container_close',
               },
             },
           ],
@@ -8459,8 +8528,8 @@ export default {
           type: 'bool',
         },
         {
-          name: 'has_editor_packs',
-          type: 'bool',
+          name: 'editor_pack_types',
+          type: 'u8',
         },
       ],
     ],
@@ -8662,6 +8731,10 @@ export default {
                         },
                       ],
                     },
+                    {
+                      name: 'queue',
+                      type: 'bool',
+                    },
                   ],
                 ],
                 popup: [
@@ -8681,6 +8754,10 @@ export default {
                         },
                       ],
                     },
+                    {
+                      name: 'queue',
+                      type: 'bool',
+                    },
                   ],
                 ],
                 jukebox_popup: [
@@ -8699,6 +8776,10 @@ export default {
                           type: 'string',
                         },
                       ],
+                    },
+                    {
+                      name: 'queue',
+                      type: 'bool',
                     },
                   ],
                 ],
@@ -11675,6 +11756,10 @@ export default {
           name: 'execute_on_first_tick',
           type: 'bool',
         },
+        {
+          name: 'last_output_is_raw_message',
+          type: 'bool',
+        },
       ],
     ],
     packet_command_output: [
@@ -11717,6 +11802,13 @@ export default {
                         countType: 'varint',
                         type: 'string',
                       },
+                    ],
+                  },
+                  {
+                    name: 'raw_message',
+                    type: [
+                      'option',
+                      'string',
                     ],
                   },
                 ],
@@ -11916,6 +12008,13 @@ export default {
             'GatheringJoinInfo',
           ],
         },
+        {
+          name: 'ui_options',
+          type: [
+            'option',
+            'TransferUIOptions',
+          ],
+        },
       ],
     ],
     packet_play_sound: [
@@ -11939,7 +12038,7 @@ export default {
         },
         {
           name: 'loop_count',
-          type: 'varint',
+          type: 'zigzag32',
         },
         {
           name: 'bypass_listener_range_check',
@@ -11957,6 +12056,20 @@ export default {
           type: [
             'option',
             'lf32',
+          ],
+        },
+        {
+          name: 'start_delay_seconds',
+          type: [
+            'option',
+            'lf32',
+          ],
+        },
+        {
+          name: 'attach_options',
+          type: [
+            'option',
+            'SoundAttachOptions',
           ],
         },
       ],
@@ -12088,6 +12201,10 @@ export default {
         },
         {
           name: 'water_logged',
+          type: 'bool',
+        },
+        {
+          name: 'keep_structure_void',
           type: 'bool',
         },
       ],
@@ -13499,6 +13616,20 @@ export default {
           name: 'client_throttle_scalar',
           type: 'lf32',
         },
+        {
+          name: 'sctp_recovery_profile',
+          type: [
+            'mapper',
+            {
+              type: 'u8',
+              mappings: {
+                0: 'default',
+                1: 'fast',
+                2: 'balanced',
+              },
+            },
+          ],
+        },
       ],
     ],
     packet_player_auth_input: [
@@ -13546,6 +13677,7 @@ export default {
                 2: 'touch',
                 3: 'game_pad',
                 4: 'motion_controller',
+                5: 'game_pad_and_mouse',
               },
             },
           ],
@@ -13754,7 +13886,7 @@ export default {
           62: 'sneak_released_raw',
           63: 'sneak_pressed_raw',
           64: 'sneak_current_raw',
-          65: 'internal_update',
+          65: 'swap_offhand',
         },
       },
     ],
@@ -14224,6 +14356,42 @@ export default {
         },
       ],
     ],
+    packet_clientbound_debug_renderer: [
+      'container',
+      [
+        {
+          name: 'type',
+          type: 'string',
+        },
+        {
+          name: 'data',
+          type: [
+            'option',
+            [
+              'container',
+              [
+                {
+                  name: 'text',
+                  type: 'string',
+                },
+                {
+                  name: 'position',
+                  type: 'vec3f',
+                },
+                {
+                  name: 'color',
+                  type: 'i32',
+                },
+                {
+                  name: 'duration',
+                  type: 'lu64',
+                },
+              ],
+            ],
+          ],
+        },
+      ],
+    ],
     packet_primitive_shapes: [
       'container',
       [
@@ -14245,64 +14413,6 @@ export default {
         {
           name: 'nbt',
           type: 'nbt',
-        },
-      ],
-    ],
-    packet_add_volume_entity: [
-      'container',
-      [
-        {
-          name: 'runtime_id',
-          type: 'varint',
-        },
-        {
-          name: 'nbt',
-          type: 'nbt',
-        },
-        {
-          name: 'encoding_identifier',
-          type: 'string',
-        },
-        {
-          name: 'instance_name',
-          type: 'string',
-        },
-        {
-          name: 'bounds',
-          type: [
-            'container',
-            [
-              {
-                name: 'min',
-                type: 'BlockCoordinates',
-              },
-              {
-                name: 'max',
-                type: 'BlockCoordinates',
-              },
-            ],
-          ],
-        },
-        {
-          name: 'dimension',
-          type: 'zigzag32',
-        },
-        {
-          name: 'engine_version',
-          type: 'string',
-        },
-      ],
-    ],
-    packet_remove_volume_entity: [
-      'container',
-      [
-        {
-          name: 'entity_id',
-          type: 'varint',
-        },
-        {
-          name: 'dimension',
-          type: 'zigzag32',
         },
       ],
     ],
@@ -14447,6 +14557,95 @@ export default {
           3: 'too_low',
           4: 'all_copied',
         },
+      },
+    ],
+    SubChunkEntry: [
+      'array',
+      {
+        countType: 'varint',
+        type: [
+          'container',
+          [
+            {
+              name: 'dx',
+              type: 'i8',
+            },
+            {
+              name: 'dy',
+              type: 'i8',
+            },
+            {
+              name: 'dz',
+              type: 'i8',
+            },
+            {
+              name: 'result',
+              type: [
+                'mapper',
+                {
+                  type: 'u8',
+                  mappings: {
+                    0: 'undefined',
+                    1: 'success',
+                    2: 'chunk_not_found',
+                    3: 'invalid_dimension',
+                    4: 'player_not_found',
+                    5: 'y_index_out_of_bounds',
+                    6: 'success_all_air',
+                  },
+                },
+              ],
+            },
+            {
+              name: 'payload',
+              type: [
+                'option',
+                'ByteArray',
+              ],
+            },
+            {
+              name: 'heightmap_type',
+              type: 'HeightMapDataType',
+            },
+            {
+              name: 'heightmap',
+              type: [
+                'option',
+                [
+                  'array',
+                  {
+                    count: 272,
+                    type: 'i8',
+                  },
+                ],
+              ],
+            },
+            {
+              name: 'render_heightmap_type',
+              type: 'HeightMapDataType',
+            },
+            {
+              name: 'render_heightmap',
+              type: [
+                'option',
+                [
+                  'array',
+                  {
+                    count: 272,
+                    type: 'i8',
+                  },
+                ],
+              ],
+            },
+            {
+              name: 'blob_id',
+              type: [
+                'option',
+                'lu64',
+              ],
+            },
+          ],
+        ],
       },
     ],
     packet_subchunk: [
@@ -14917,8 +15116,12 @@ export default {
           type: 'bool',
         },
         {
-          name: 'payload',
-          type: 'nbt',
+          name: 'raw_variant_name',
+          type: 'string',
+        },
+        {
+          name: 'raw_variant_data',
+          type: 'string',
         },
       ],
     ],
@@ -16145,7 +16348,7 @@ export default {
         },
         {
           name: 'entity_runtime_id',
-          type: 'varint64',
+          type: 'zigzag64',
         },
         {
           name: 'is_flying',
@@ -16205,6 +16408,43 @@ export default {
             'switch',
             {
               compareTo: 'action',
+              fields: {
+                start: [
+                  'container',
+                  [
+                    {
+                      name: 'frame_rate',
+                      type: 'li32',
+                    },
+                    {
+                      name: 'file_prefix',
+                      type: 'string',
+                    },
+                  ],
+                ],
+              },
+            },
+          ],
+        },
+        {
+          name: 'repeated_action',
+          type: [
+            'mapper',
+            {
+              type: 'varint',
+              mappings: {
+                0: 'start',
+                1: 'stop',
+              },
+            },
+          ],
+        },
+        {
+          name: 'repeated',
+          type: [
+            'switch',
+            {
+              compareTo: 'repeated_action',
               fields: {
                 start: [
                   'container',
@@ -16453,52 +16693,8 @@ export default {
       'container',
       [
         {
-          name: 'name',
-          type: 'string',
-        },
-        {
-          name: 'property',
-          type: 'string',
-        },
-        {
-          name: 'path',
-          type: 'string',
-        },
-        {
-          name: 'data_type',
-          type: [
-            'mapper',
-            {
-              type: 'lu32',
-              mappings: {
-                0: 'double',
-                1: 'bool',
-                2: 'string',
-              },
-            },
-          ],
-        },
-        {
-          name: 'data',
-          type: [
-            'switch',
-            {
-              compareTo: 'data_type',
-              fields: {
-                double: 'lf64',
-                bool: 'bool',
-                string: 'string',
-              },
-            },
-          ],
-        },
-        {
-          name: 'update_count',
-          type: 'lu32',
-        },
-        {
-          name: 'path_update_count',
-          type: 'lu32',
+          name: 'update',
+          type: 'DataStoreUpdate',
         },
       ],
     ],
@@ -17186,6 +17382,20 @@ export default {
             'lf32',
           ],
         },
+        {
+          name: 'start_delay_seconds',
+          type: [
+            'option',
+            'lf32',
+          ],
+        },
+        {
+          name: 'attach_options',
+          type: [
+            'option',
+            'SoundAttachOptions',
+          ],
+        },
       ],
     ],
     packet_serverbound_register_audio_content: [
@@ -17223,53 +17433,144 @@ export default {
         },
       ],
     ],
-    packet_clientbound_debug_renderer: [
+    packet_chat: [
       'container',
       [
         {
-          name: 'type',
+          name: 'signed_chat',
+          type: 'SignedChat',
+        },
+        {
+          name: 'room_id',
+          type: [
+            'option',
+            'string',
+          ],
+        },
+        {
+          name: 'formatting',
+          type: [
+            'option',
+            'ChatFormatting',
+          ],
+        },
+      ],
+    ],
+    packet_serverbound_request_online_music_playback: [
+      'container',
+      [
+        {
+          name: 'request_id',
+          type: 'lu32',
+        },
+        {
+          name: 'sound_event_name',
+          type: 'string',
+        },
+      ],
+    ],
+    packet_clientbound_online_music_playback_response: [
+      'container',
+      [
+        {
+          name: 'request_id',
+          type: 'lu32',
+        },
+        {
+          name: 'state',
           type: 'string',
         },
         {
-          anon: true,
+          name: 'shared_metadata',
+          type: 'string',
+        },
+        {
+          name: 'playback_content',
+          type: 'string',
+        },
+      ],
+    ],
+    packet_player_toggle_armor_visibility_request: [
+      'container',
+      [
+        {
+          name: 'hide_armor',
+          type: 'bool',
+        },
+      ],
+    ],
+    packet_clientbound_music_playback_failure: [
+      'container',
+      [
+        {
+          name: 'failures',
           type: [
-            'switch',
+            'array',
             {
-              compareTo: 'type',
-              fields: {
-                adddebugmarkercube: [
-                  'container',
-                  [
-                    {
-                      name: 'text',
-                      type: 'string',
-                    },
-                    {
-                      name: 'position',
-                      type: 'vec3f',
-                    },
-                    {
-                      name: 'red',
-                      type: 'lf32',
-                    },
-                    {
-                      name: 'green',
-                      type: 'lf32',
-                    },
-                    {
-                      name: 'blue',
-                      type: 'lf32',
-                    },
-                    {
-                      name: 'alpha',
-                      type: 'lf32',
-                    },
-                    {
-                      name: 'duration',
-                      type: 'lu64',
-                    },
-                  ],
-                ],
+              countType: 'varint',
+              type: 'MusicPlaybackFailureEntry',
+            },
+          ],
+        },
+      ],
+    ],
+    packet_virtual_container_open: [
+      'container',
+      [
+        {
+          name: 'window_id',
+          type: 'WindowID',
+        },
+        {
+          name: 'session_id',
+          type: 'varint64',
+        },
+        {
+          name: 'title',
+          type: 'string',
+        },
+        {
+          name: 'content',
+          type: 'ItemV4s',
+        },
+      ],
+    ],
+    packet_virtual_container_close: [
+      'container',
+      [
+        {
+          name: 'session_id',
+          type: 'varint64',
+        },
+        {
+          name: 'kind',
+          type: [
+            'mapper',
+            {
+              type: 'u8',
+              mappings: {
+                0: 'request',
+                1: 'closed',
+                2: 'confirmed',
+              },
+            },
+          ],
+        },
+        {
+          name: 'cause',
+          type: [
+            'mapper',
+            {
+              type: 'u8',
+              mappings: {
+                0: 'unknown',
+                1: 'user_closed',
+                2: 'server_requested',
+                3: 'user_busy',
+                4: 'client_not_ready',
+                5: 'invalid_contents',
+                6: 'ui_creation_failed',
+                7: 'ui_cancelled',
               },
             },
           ],
